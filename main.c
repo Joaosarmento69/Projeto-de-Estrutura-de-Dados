@@ -355,9 +355,25 @@ void setup_nivel(int nivel) {
 
 int main() {
     srand(time(NULL));
+    
     if(!al_init()) return -1;
+
+    // --- FORÇA O JOGO A BUSCAR ASSETS NA PASTA DO EXECUTÁVEL ---
+    ALLEGRO_PATH *path = al_get_standard_path(ALLEGRO_RESOURCES_PATH);
+    if(path) {
+        al_change_directory(al_path_cstr(path, ALLEGRO_NATIVE_PATH_SEP));
+        al_destroy_path(path);
+    }
+    // -------------------------------------------------------------
+
     if(!al_init_image_addon()) return -1;
-    al_init_primitives_addon(); al_install_keyboard(); al_init_font_addon(); al_init_ttf_addon(); al_install_audio(); al_init_acodec_addon(); al_reserve_samples(4);
+    al_init_primitives_addon(); 
+    al_install_keyboard(); 
+    al_init_font_addon(); 
+    al_init_ttf_addon(); 
+    al_install_audio(); 
+    al_init_acodec_addon(); 
+    al_reserve_samples(4);
 
     ALLEGRO_MONITOR_INFO info; al_get_monitor_info(0, &info);
     int w = info.x2 - info.x1; int h = info.y2 - info.y1;
@@ -370,7 +386,8 @@ int main() {
     ALLEGRO_TIMER* timer = al_create_timer(1.0/FPS);
     ALLEGRO_EVENT_QUEUE* fila = al_create_event_queue();
 
-    const char* path_prefix = "/home/sarmento/Documentos/VsCode/ProjetoED1/";
+    // Prefixo de caminho vazio para usar o diretório local definido acima
+    const char* path_prefix = "";
 
     ALLEGRO_BITMAP* load_img(const char* filename) { char full_path[512]; sprintf(full_path, "%s%s", path_prefix, filename); ALLEGRO_BITMAP* bmp = al_load_bitmap(full_path); if(!bmp) printf("AVISO: %s nao carregou\n", filename); return bmp; }
     ALLEGRO_FONT* load_fnt(const char* filename, int size) { char full_path[512]; sprintf(full_path, "%s%s", path_prefix, filename); return al_load_font(full_path, size, 0); }
@@ -438,7 +455,7 @@ int main() {
                  }
                  if(ev.keyboard.keycode==ALLEGRO_KEY_ESCAPE) { estado=MENU_PRINCIPAL; opcao=2; }
             }
-            // --- MENU TUTORIAL (CORRIGIDO) ---
+            // --- MENU TUTORIAL ---
             else if(estado==MENU_TUTORIAL) {
                 if(ev.keyboard.keycode==ALLEGRO_KEY_ESCAPE || ev.keyboard.keycode==ALLEGRO_KEY_ENTER) { 
                     estado=MENU_PRINCIPAL; opcao=1; 
